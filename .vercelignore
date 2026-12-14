@@ -1,0 +1,10 @@
+.venv
+.env
+.env.*
+!/.env.example
+__pycache__
+*.pyc
+*.log
+agent.py
+prompt_store.py
+ui_server.py

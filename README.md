@@ -32,3 +32,21 @@ Open two terminals in the project directory:
    uv run ui_server.py
    ```
 3. Open `http://localhost:8000` in your browser.
+
+## Deploying the Web UI to Vercel
+
+The web UI and token-minting API can run on Vercel. The LiveKit voice worker is a long-running
+process and should be deployed separately to LiveKit Cloud or another container platform.
+
+1. Push the project to GitHub.
+2. Import the repository in Vercel and set the project root to `livekit-voice-agent`.
+3. Add these environment variables in Vercel:
+   - `LIVEKIT_URL` - your `wss://` LiveKit project URL
+   - `LIVEKIT_API_KEY`
+   - `LIVEKIT_API_SECRET`
+   - Optional: `DEFAULT_AGENT_INSTRUCTIONS`
+4. Deploy. Vercel serves the UI and the `/api/status`, `/api/instructions`, and `/api/token`
+   endpoints automatically.
+
+Do not deploy `agent.py` as a Vercel function. Deploy it with `lk agent deploy` or as a
+container, then use the same LiveKit credentials for both deployments.
