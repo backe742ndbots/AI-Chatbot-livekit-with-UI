@@ -12,7 +12,7 @@ A LiveKit voice AI agent with a dark glassmorphic **VOX.AI** web UI featuring re
 
 1. Install dependencies with [uv](https://docs.astral.sh/uv/):
    ```powershell
-   uv sync
+   uv sync --extra agent
    ```
 2. Copy `.env.example` to `.env` and fill in your LiveKit Cloud credentials:
    ```powershell
