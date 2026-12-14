@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>VOX.AI — Voice Interaction Hub</title>
+    <link rel="stylesheet" href="/static/styles.css" />
+    <script src="https://cdn.jsdelivr.net/npm/livekit-client/dist/livekit-client.umd.min.js"></script>
+  </head>
+  <body>
+    <div class="ambient-bg" aria-hidden="true"></div>
+
+    <div class="app-frame">
+      <!-- TOP NAVBAR -->
+      <header class="navbar">
+        <a href="#dashboard" class="brand" id="brandHomeBtn">
+          <span class="brand-bars" aria-hidden="true">
+            <span></span><span></span><span></span><span></span><span></span>
+          </span>
+          <span class="brand-name">VOX.<span class="brand-accent">AI</span></span>
+        </a>
+
+        <nav class="topnav" role="tablist" aria-label="Primary navigation">
+          <button type="button" class="nav-pill active" role="tab" aria-selected="true" data-view="dashboard">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <rect x="3" y="3" width="7" height="7" rx="1.5" />
+              <rect x="14" y="3" width="7" height="7" rx="1.5" />
+              <rect x="3" y="14" width="7" height="7" rx="1.5" />
+              <rect x="14" y="14" width="7" height="7" rx="1.5" />
+            </svg>
+            <span>Dashboard</span>
+          </button>
+          <button type="button" class="nav-pill" role="tab" aria-selected="false" data-view="models">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M2 12h3l2-5 4 10 3-7 2 2h6" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            <span>Voice Models</span>
+          </button>
+          <button type="button" class="nav-pill" role="tab" aria-selected="false" data-view="prompts">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            <span>Prompts</span>
+          </button>
+          <button type="button" class="nav-pill" role="tab" aria-selected="false" data-view="history">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <circle cx="12" cy="12" r="9" />
+              <polyline points="12 7 12 12 15.5 14" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            <span>History</span>
+          </button>
+          <button type="button" class="nav-pill" role="tab" aria-selected="false" data-view="api">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <polyline points="16 18 22 12 16 6" stroke-linecap="round" stroke-linejoin="round" />
+              <polyline points="8 6 2 12 8 18" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            <span>API</span>
+          </button>
+        </nav>
+
+        <div class="nav-actions">
+          <span class="pro-badge" id="liveBadge">
+            <span class="live-dot" id="connectionDot"></span>
+            <span id="liveBadgeText">Pro</span>
+          </span>
+          <button type="button" class="icon-btn" id="bellBtn" title="Session events" aria-label="Session events">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M13.73 21a2 2 0 0 1-3.46 0" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            <span class="bell-dot hidden" id="bellDot"></span>
+          </button>
+          <div class="avatar-btn" title="Speaker Profile">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+              <circle cx="12" cy="7" r="4" />
+            </svg>
+          </div>
+        </div>
+      </header>
+
+      <!-- VIEW: DASHBOARD -->
+      <main class="view active" id="view-dashboard">
+        <section class="hero-hub">
+          <h1 class="hero-title">Voice Interaction Hub</h1>
+          <p class="hero-subtitle">Speak with Custom AI Guidance</p>
+          <div class="micro-caption">ONE TAP TO SPEAK</div>
+
+          <div class="stage-3d" id="stage3d">
+            <canvas id="hero3dCanvas" aria-hidden="true"></canvas>
+
+            <button
+              type="button"
+              class="voice-orb-btn"
+              id="voiceOrbBtn"
+              aria-label="Tap to speak or toggle voice session"
+            >
+              <span class="orb-glow-shell" aria-hidden="true"></span>
+              <span class="orb-inner-glass">
+                <span class="orb-mic-wrap" id="orbMicWrap">
+                  <svg id="micIconSvg" width="34" height="34" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M12 14a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v5a3 3 0 0 0 3 3zm5-3a1 1 0 1 1 2 0 7 7 0 0 1-6 6.92V20h3a1 1 0 1 1 0 2H8a1 1 0 1 1 0-2h3v-2.08A7 7 0 0 1 5 11a1 1 0 1 1 2 0 5 5 0 0 0 10 0z" />
+                  </svg>
+                </span>
+                <span class="orb-title" id="orbTitle">Tap to Speak</span>
+                <span class="orb-status" id="orbStatus">Ready - Listening</span>
+              </span>
+            </button>
+          </div>
+
+          <div class="session-pillbar" id="sessionPillbar">
+            <button type="button" class="ctrl-pill hidden" id="muteBtn">
+              <span class="ctrl-dot"></span>
+              <span id="muteBtnText">Mute Mic</span>
+            </button>
+            <button type="button" class="ctrl-pill danger hidden" id="endSessionBtn">
+              End Session
+            </button>
+          </div>
+
+          <p class="error-banner hidden" id="talkError" role="alert"></p>
+        </section>
+
+        <section class="config-section">
+          <div class="module-kicker">
+            "ADD TO PROMPT" / CUSTOM PROMPT CONFIGURATION MODULE
+          </div>
+
+          <div class="config-grid">
+            <!-- LEFT MODULE: ADD PERSONA & PROMPT GUIDELINES -->
+            <div class="glass-card prompt-card">
+              <div class="card-head">
+                <h2>Add Persona &amp; Prompt Guidelines</h2>
+              </div>
+
+              <label class="sr-only" for="dashboardPromptInput">Persona and prompt guidelines</label>
+              <textarea
+                id="dashboardPromptInput"
+                class="guideline-textarea"
+                rows="3"
+                placeholder="I want to speak in the persona of: [e.g., A charismatic tech keynote speaker, concise and inspiring, using occasional humor, tailored for a business audience]"
+              ></textarea>
+
+              <div class="prompt-action-row">
+                <button type="button" class="btn-add-prompt" id="addToPromptBtn">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M12 2l2.1 5.9L20 10l-5.9 2.1L12 18l-2.1-5.9L4 10l5.9-2.1L12 2zm7 13l1.1 2.9L23 19l-2.9 1.1L19 23l-1.1-2.9L15 19l2.9-1.1L19 15z" />
+                  </svg>
+                  <span>ADD TO PROMPT</span>
+                </button>
+
+                <div class="prompt-active-pill" id="promptActivePill">
+                  <span class="pill-dot"></span>
+                  <span id="promptActiveText">Prompt Active</span>
+                </div>
+              </div>
+
+              <div class="style-chips" role="group" aria-label="Persona tone presets">
+                <button type="button" class="style-chip" data-tone="Formal Professional">
+                  Formal Professional
+                </button>
+                <button type="button" class="style-chip" data-tone="Creative Storyteller">
+                  Creative Storyteller
+                </button>
+                <button type="button" class="style-chip" data-tone="Tech Advisor">
+                  Tech Advisor
+                </button>
+                <button type="button" class="style-chip" data-tone="Motivational">
+                  Motivational
+                </button>
+              </div>
+
+              <div class="mini-wave-wrap">
+                <canvas id="miniWaveCanvas" height="44" aria-hidden="true"></canvas>
+              </div>
+
+              <div class="card-footer">
+                <div class="active-prompt-meta">
+                  <span class="cyan-dot"></span>
+                  <span id="activePromptFooter">Active Prompt: Custom Guidance (Configured)</span>
+                </div>
+                <span class="session-timer" id="sessionTimer">00:00</span>
+              </div>
+            </div>
+
+            <!-- RIGHT MODULE: SAVED PROMPTS & SETTINGS -->
+            <aside class="glass-card saved-card">
+              <div class="card-head">
+                <h2>Saved Prompts &amp; Settings</h2>
+              </div>
+
+              <div class="preset-grid" id="presetGrid">
+                <button type="button" class="preset-tile" data-preset="executive">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                    <polyline points="14 2 14 8 20 8" />
+                    <line x1="16" y1="13" x2="8" y2="13" />
+                    <line x1="16" y1="17" x2="8" y2="17" />
+                  </svg>
+                  <span>Executive Briefing</span>
+                </button>
+
+                <button type="button" class="preset-tile" data-preset="casual">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+                  </svg>
+                  <span>Casual Chat</span>
+                </button>
+
+                <button type="button" class="preset-tile" data-preset="interview">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                    <circle cx="9" cy="7" r="4" />
+                    <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+                    <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+                  </svg>
+                  <span>Interview Coach</span>
+                </button>
+
+                <button type="button" class="preset-tile" data-preset="explainer">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
+                    <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
+                  </svg>
+                  <span>Explainer Mode</span>
+                </button>
+              </div>
+
+              <div class="settings-divider"></div>
+
+              <div class="quick-settings">
+                <div class="setting-row">
+                  <span class="setting-label">3D Motion Reactivity</span>
+                  <label class="switch">
+                    <input type="checkbox" id="motion3dToggle" checked />
+                    <span class="slider"></span>
+                  </label>
+                </div>
+                <div class="setting-row">
+                  <span class="setting-label">BVC Noise Cancellation</span>
+                  <span class="setting-badge">Active</span>
+                </div>
+              </div>
+
+              <div class="saved-footer-actions">
+                <button type="button" class="ghost-mini-btn" id="resetDefaultBtn">
+                  Reset agent.py Default
+                </button>
+                <button type="button" class="ghost-mini-btn accent" id="openFullPromptBtn">
+                  Full Editor &rarr;
+                </button>
+              </div>
+            </aside>
+          </div>
+        </section>
+      </main>
+
+      <!-- VIEW: VOICE MODELS -->
+      <section class="view" id="view-models" hidden>
+        <div class="subpage-card glass-card">
+          <div class="subpage-head">
+            <div>
+              <h1>Voice Pipeline &amp; Models</h1>
+              <p>Live configuration detected from <code>agent.py</code> and your browser audio input.</p>
+            </div>
+            <button type="button" class="btn-add-prompt compact" data-goto="dashboard">
+              Back to Hub
+            </button>
+          </div>
+
+          <div class="models-grid" id="modelsGrid">
+            <div class="model-item">
+              <span class="model-role">Speech-to-Text (STT)</span>
+              <strong id="modelStt">assemblyai/universal-streaming:en</strong>
+            </div>
+            <div class="model-item">
+              <span class="model-role">Language Model (LLM)</span>
+              <strong id="modelLlm">openai/gpt-4.1-mini</strong>
+            </div>
+            <div class="model-item">
+              <span class="model-role">Text-to-Speech (TTS)</span>
+              <strong id="modelTts">cartesia/sonic-3</strong>
+            </div>
+            <div class="model-item">
+              <span class="model-role">Turn &amp; Voice Activity</span>
+              <strong id="modelVad">silero.VAD + MultilingualModel</strong>
+            </div>
+            <div class="model-item">
+              <span class="model-role">Noise Cancellation</span>
+              <strong id="modelNc">LiveKit BVC</strong>
+            </div>
+            <div class="model-item">
+              <label class="model-role" for="micSelect">Microphone Device</label>
+              <select id="micSelect" class="mic-select">
+                <option value="">System Default Microphone</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW: PROMPTS -->
+      <section class="view" id="view-prompts" hidden>
+        <div class="subpage-card glass-card">
+          <div class="subpage-head">
+            <div>
+              <h1>Full Prompt Studio</h1>
+              <p>Directly edits <code>instructions</code> passed to <code>Assistant</code> in <code>agent.py</code>.</p>
+            </div>
+            <button type="button" class="btn-add-prompt compact" data-goto="dashboard">
+              Back to Hub
+            </button>
+          </div>
+
+          <label class="sr-only" for="studioPromptInput">Full agent instructions</label>
+          <textarea
+            id="studioPromptInput"
+            class="guideline-textarea studio-textarea"
+            rows="10"
+            placeholder="Write complete instructions for your LiveKit voice agent..."
+          ></textarea>
+
+          <div class="studio-footer">
+            <span class="char-counter" id="studioCharCount">0 characters</span>
+            <div class="studio-btns">
+              <button type="button" class="ghost-mini-btn" id="studioResetBtn">Reset Default</button>
+              <button type="button" class="btn-add-prompt" id="studioApplyBtn">
+                <span>Save &amp; Apply to Agent</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW: HISTORY -->
+      <section class="view" id="view-history" hidden>
+        <div class="subpage-card glass-card">
+          <div class="subpage-head">
+            <div>
+              <h1>Live Transcript &amp; Session History</h1>
+              <p>Real-time speech transcriptions via LiveKit <code>lk.transcription</code> and prompt events.</p>
+            </div>
+            <button type="button" class="ghost-mini-btn" id="clearHistoryBtn">Clear Log</button>
+          </div>
+
+          <div class="history-feed" id="historyFeed">
+            <div class="history-empty">
+              Start a voice session on the Dashboard to capture live conversation transcripts and prompt updates.
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW: API -->
+      <section class="view" id="view-api" hidden>
+        <div class="subpage-card glass-card">
+          <div class="subpage-head">
+            <div>
+              <h1>LiveKit Runtime &amp; Endpoints</h1>
+              <p>Local server routes powering token minting and live instruction streaming.</p>
+            </div>
+            <button type="button" class="btn-add-prompt compact" data-goto="dashboard">
+              Back to Hub
+            </button>
+          </div>
+
+          <div class="models-grid">
+            <div class="model-item">
+              <span class="model-role">LiveKit Host</span>
+              <strong id="apiHostValue">Checking...</strong>
+            </div>
+            <div class="model-item">
+              <span class="model-role">Credentials Status</span>
+              <strong id="apiConfigStatus">Checking...</strong>
+            </div>
+            <div class="model-item">
+              <span class="model-role">Active Room</span>
+              <strong id="apiRoomName">Not connected</strong>
+            </div>
+            <div class="model-item">
+              <span class="model-role">Instruction Stream Topic</span>
+              <strong id="apiTopicName">agent-instructions</strong>
+            </div>
+            <div class="model-item">
+              <span class="model-role">Token Endpoint</span>
+              <strong>POST /api/token</strong>
+            </div>
+            <div class="model-item">
+              <span class="model-role">Prompt Endpoint</span>
+              <strong>GET / POST /api/instructions</strong>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+    <div id="remoteAudioContainer" class="sr-only" aria-hidden="true"></div>
+    <script src="/static/app.js"></script>
+  </body>
+</html>
