@@ -46,7 +46,11 @@ process and should be deployed separately to LiveKit Cloud or another container 
    - `LIVEKIT_API_SECRET`
    - Optional: `DEFAULT_AGENT_INSTRUCTIONS`
 4. Deploy. Vercel serves the UI and the `/api/status`, `/api/instructions`, and `/api/token`
-   endpoints automatically.
+   endpoints through the FastAPI application.
 
 Do not deploy `agent.py` as a Vercel function. Deploy it with `lk agent deploy` or as a
 container, then use the same LiveKit credentials for both deployments.
+
+Prompt edits are applied in the browser and to the active session; set
+`DEFAULT_AGENT_INSTRUCTIONS` in Vercel to configure the server-side default. Vercel functions
+do not persist edits to local files between requests.
